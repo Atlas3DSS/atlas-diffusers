@@ -1,0 +1,137 @@
+{
+  "schema": "atlas_diffusers_registry/v1",
+  "certifies_zero_unknowns": false,
+  "upstream_oracle": {
+    "package": "diffusers",
+    "version": "0.39.0.dev0"
+  },
+  "models": {
+    "AutoencoderKL": {
+      "family": "autoencoder_kl_2d",
+      "atlas_class": "AtomicAutoencoderKL",
+      "variant": "vae_2d",
+      "primitives": [
+        "group_norm_silu_resnet_block",
+        "cross_and_joint_attention",
+        "safe_safetensors_loader"
+      ],
+      "seam_hooks": ["post_block", "vae_latent"],
+      "first_finder": "Kingma & Welling (2013); Rombach et al. (2022)",
+      "status": "verified_phase1"
+    },
+    "UNet2DConditionModel": {
+      "family": "unet_2d_sd15_sdxl",
+      "atlas_class": "AtomicUNet2D",
+      "variants": {
+        "sd15": {
+          "addition_embed_type": null,
+          "use_linear_projection": false
+        },
+        "sdxl": {
+          "addition_embed_type": "text_time",
+          "use_linear_projection": true
+        }
+      },
+      "primitives": [
+        "sinusoidal_timestep_embedding",
+        "group_norm_silu_resnet_block",
+        "cross_and_joint_attention",
+        "safe_safetensors_loader"
+      ],
+      "seam_hooks": ["post_timestep_embed", "attn_kv_cache", "post_block"],
+      "first_finder": "Rombach et al. (2022); Podell et al. (2023)",
+      "status": "verified_phase1"
+    },
+    "DiTTransformer2DModel": {
+      "family": "dit_2d",
+      "atlas_class": "AtomicDiT",
+      "variant": "dit",
+      "primitives": [
+        "sinusoidal_timestep_embedding",
+        "adaln_zero_modulate",
+        "cross_and_joint_attention",
+        "safe_safetensors_loader"
+      ],
+      "seam_hooks": ["post_timestep_embed", "attn_kv_cache", "post_block"],
+      "first_finder": "Peebles & Xie (2022)",
+      "status": "verified_phase1"
+    },
+    "SD3Transformer2DModel": {
+      "family": "sd3_mmdit",
+      "atlas_class": "AtomicMMDiT",
+      "variant": "sd3",
+      "joint_concat_order": "hidden_first",
+      "use_axial_rope": false,
+      "primitives": [
+        "sinusoidal_timestep_embedding",
+        "adaln_zero_modulate",
+        "cross_and_joint_attention",
+        "safe_safetensors_loader"
+      ],
+      "seam_hooks": ["post_timestep_embed", "attn_kv_cache", "post_block"],
+      "first_finder": "Esser et al. (2024)",
+      "status": "verified_phase1"
+    },
+    "FluxTransformer2DModel": {
+      "family": "flux_mmdit",
+      "atlas_class": "AtomicMMDiT",
+      "variant": "flux",
+      "joint_concat_order": "context_first",
+      "use_axial_rope": true,
+      "primitives": [
+        "sinusoidal_timestep_embedding",
+        "adaln_zero_modulate",
+        "axial_nd_rope",
+        "cross_and_joint_attention",
+        "safe_safetensors_loader"
+      ],
+      "seam_hooks": ["post_timestep_embed", "attn_kv_cache", "post_block"],
+      "first_finder": "Black Forest Labs (2024)",
+      "status": "verified_phase1"
+    },
+    "WanTransformer3DModel": {
+      "family": "wan_video_dit",
+      "atlas_class": null,
+      "variant": "wan_3d",
+      "primitives": [
+        "sinusoidal_timestep_embedding",
+        "adaln_zero_modulate",
+        "axial_nd_rope",
+        "cross_and_joint_attention"
+      ],
+      "seam_hooks": ["post_timestep_embed", "attn_kv_cache", "post_block"],
+      "first_finder": "Wan Team (2025)",
+      "status": "planned_unverified"
+    }
+  },
+  "schedulers": {
+    "DDIMScheduler": {
+      "family": "scheduler_ddim",
+      "atlas_class": "DDIMScheduler",
+      "first_finder": "Song et al. (2020)",
+      "seam_hooks": ["scheduler_step_residual"],
+      "status": "verified_phase1"
+    },
+    "EulerDiscreteScheduler": {
+      "family": "scheduler_euler",
+      "atlas_class": "EulerDiscreteScheduler",
+      "first_finder": "Karras et al. (2022)",
+      "seam_hooks": ["scheduler_step_residual"],
+      "status": "verified_phase1"
+    },
+    "DPMSolverMultistepScheduler": {
+      "family": "scheduler_dpm_solver",
+      "atlas_class": "DPMSolverMultistepScheduler",
+      "first_finder": "Lu et al. (2022)",
+      "seam_hooks": ["scheduler_step_residual"],
+      "status": "verified_phase1"
+    },
+    "FlowMatchEulerDiscreteScheduler": {
+      "family": "scheduler_flow_match_euler",
+      "atlas_class": "FlowMatchEulerDiscreteScheduler",
+      "first_finder": "Lipman et al. (2022)",
+      "seam_hooks": ["scheduler_step_residual"],
+      "status": "verified_phase1"
+    }
+  }
+}

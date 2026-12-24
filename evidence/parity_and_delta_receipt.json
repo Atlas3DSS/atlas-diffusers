@@ -1,0 +1,162 @@
+{
+  "schema": "atlas_diffusers_parity_and_delta_receipt/v1",
+  "certifies_zero_unknowns": false,
+  "measured_utc": "2026-12-24T05:06:00Z",
+  "runtime": {
+    "python": "3.12.3",
+    "torch": "2.13.0+cu130",
+    "diffusers_oracle": "0.39.0.dev0",
+    "device": "cpu",
+    "dtype": "float32"
+  },
+  "t0_upstream_baseline": {
+    "package": "diffusers",
+    "version": "0.39.0.dev0",
+    "py_files": 942,
+    "raw_loc": 534908,
+    "stripped_loc": 214410,
+    "copied_from_markers": 2035,
+    "t0_exact_dup_funcs": 2843,
+    "top_dedup_targets": {
+      "retrieve_timesteps": 138,
+      "prepare_extra_step_kwargs": 112,
+      "retrieve_latents": 104
+    },
+    "cold_import_ms_median": 3079.13,
+    "peak_rss_mb": 660.13
+  },
+  "t2_atlas_diffusers": {
+    "package": "atlas_diffusers",
+    "version": "0.1.0",
+    "package_py_files": 6,
+    "package_raw_loc": 3098,
+    "test_py_files": 1,
+    "test_raw_loc": 513,
+    "cold_import_package_only_ms_runs": [
+      11.342,
+      12.51,
+      11.6,
+      12.282,
+      11.258
+    ],
+    "cold_import_package_only_ms_median": 11.6,
+    "peak_rss_package_only_mb": 15.25,
+    "cold_import_with_torch_ms_runs": [
+      1319.722,
+      951.484,
+      1045.464
+    ],
+    "cold_import_with_torch_ms_median": 1045.464,
+    "peak_rss_with_torch_mb": 499.68,
+    "loc_reduction_factor": 172.66,
+    "py_file_reduction_factor": 157.0,
+    "cold_import_speedup_package_only": 265.44,
+    "cold_import_speedup_with_torch": 2.95,
+    "zero_pickle": true,
+    "unsafe_torch_load_calls": 0,
+    "eval_exec_calls": 0
+  },
+  "verified_families": {
+    "scheduler_ddim": {
+      "hf_class": "DDIMScheduler",
+      "atlas_class": "DDIMScheduler",
+      "steps": 5,
+      "max_abs_diff_fp32": 0.0,
+      "pass_1e5": true
+    },
+    "scheduler_euler": {
+      "hf_class": "EulerDiscreteScheduler",
+      "atlas_class": "EulerDiscreteScheduler",
+      "steps": 5,
+      "max_abs_diff_fp32": 0.0,
+      "pass_1e5": true
+    },
+    "scheduler_dpm_solver": {
+      "hf_class": "DPMSolverMultistepScheduler",
+      "atlas_class": "DPMSolverMultistepScheduler",
+      "steps": 6,
+      "max_abs_diff_fp32": 0.0,
+      "pass_1e5": true
+    },
+    "scheduler_flow_match_euler": {
+      "hf_class": "FlowMatchEulerDiscreteScheduler",
+      "atlas_class": "FlowMatchEulerDiscreteScheduler",
+      "steps": 5,
+      "max_abs_diff_fp32": 0.0,
+      "pass_1e5": true
+    },
+    "autoencoder_kl_2d": {
+      "hf_class": "AutoencoderKL",
+      "atlas_class": "AtomicAutoencoderKL",
+      "state_dict_keys": 124,
+      "params": 658375,
+      "encode_max_abs_diff_fp32": 5.364418029785156e-07,
+      "decode_max_abs_diff_fp32": 5.0067901611328125e-06,
+      "max_abs_diff_fp32": 5.0067901611328125e-06,
+      "pass_1e5": true
+    },
+    "sd15_unet": {
+      "hf_class": "UNet2DConditionModel (SD1.5)",
+      "atlas_class": "AtomicUNet2D",
+      "state_dict_keys": 208,
+      "params": 792964,
+      "max_abs_diff_fp32": 0.0,
+      "pass_1e5": true
+    },
+    "sdxl_unet": {
+      "hf_class": "UNet2DConditionModel (SDXL)",
+      "atlas_class": "AtomicUNet2D",
+      "state_dict_keys": 292,
+      "params": 1323876,
+      "max_abs_diff_fp32": 0.0,
+      "pass_1e5": true
+    },
+    "dit_2d": {
+      "hf_class": "DiTTransformer2DModel",
+      "atlas_class": "AtomicDiT",
+      "state_dict_keys": 44,
+      "params": 60800,
+      "max_abs_diff_fp32": 6.67572021484375e-06,
+      "pass_1e5": true
+    },
+    "sd3_mmdit": {
+      "hf_class": "SD3Transformer2DModel",
+      "atlas_class": "AtomicMMDiT(variant='sd3')",
+      "state_dict_keys": 67,
+      "params": 76624,
+      "max_abs_diff_fp32": 0.0,
+      "pass_1e5": true
+    },
+    "flux_mmdit": {
+      "hf_class": "FluxTransformer2DModel",
+      "atlas_class": "AtomicMMDiT(variant='flux')",
+      "state_dict_keys": 66,
+      "params": 77000,
+      "max_abs_diff_fp32": 0.0,
+      "pass_1e5": true
+    }
+  },
+  "unverified_planned_families": [
+    "wan_video_dit"
+  ],
+  "atlas_seam_verification": {
+    "default_enabled": false,
+    "toggle_off_max_abs_diff": 0.0,
+    "toggle_off_bit_exact": true,
+    "toggle_on_effect_max_abs_diff": 0.06053619831800461,
+    "toggle_on_repeat_max_abs_diff": 0.0,
+    "hook_points": [
+      "attn_kv_cache",
+      "post_block",
+      "post_timestep_embed",
+      "scheduler_step_residual",
+      "vae_latent"
+    ]
+  },
+  "safetensors_disk_roundtrip": {
+    "model": "UNet2DConditionModel (SD1.5)",
+    "max_abs_diff_fp32": 0.0,
+    "pass_1e5": true,
+    "legacy_pickle_rejected": true
+  }
+}

@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "atlas-diffusers"
+version = "0.1.0"
+description = "Minimal, zero-pickle, fast-import diffusion substrate with fp32 parity against Hugging Face diffusers and a Toggle-OFF=0.0 Atlas extension seam."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [
+    { name = "Atlas3DSS" }
+]
+dependencies = [
+    "safetensors>=0.4.0",
+]
+
+[project.optional-dependencies]
+torch = [
+    "torch>=2.1.0",
+    "numpy>=1.24.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["atlas_diffusers*"]
+
+[tool.setuptools.package-data]
+atlas_diffusers = ["specs/*.json"]
