@@ -508,6 +508,48 @@ class TestAtlasSeamAndSafetensorsRoundTrip(unittest.TestCase):
         self.assertEqual(res_o["object"], "image.tensor")
         self.assertEqual(res_o["shape"], [1, 3, 16, 16])
 
+    def test_legacy_hf_vae_attention_key_remap_roundtrip(self) -> None:
+        from safetensors.torch import save_file
+        import atlas_diffusers as ad
+
+        vae = ad.AtomicAutoencoderKL(
+            block_out_channels=(16, 32),
+            layers_per_block=1,
+            latent_channels=4,
+            norm_num_groups=8,
+            sample_size=16,
+        ).eval()
+        legacy_sd = {}
+        remapped_count = 0
+        for k, v in vae.state_dict().items():
+            lk = (
+                k.replace(".to_q.", ".query.")
+                .replace(".to_k.", ".key.")
+                .replace(".to_v.", ".value.")
+                .replace(".to_out.0.", ".proj_attn.")
+            )
+            if lk != k:
+                remapped_count += 1
+            legacy_sd[lk] = v
+        self.assertGreater(remapped_count, 0)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = pathlib.Path(tmp)
+            cfg = dict(vae.config)
+            cfg["_class_name"] = "AutoencoderKL"
+            (tmp_path / "config.json").write_text(json.dumps(cfg), encoding="utf-8")
+            save_file(legacy_sd, str(tmp_path / "diffusion_pytorch_model.safetensors"))
+
+            loaded = ad.from_pretrained(tmp_path)
+            x = torch.randn(1, 3, 16, 16)
+            with torch.no_grad():
+                z_orig = vae.encode(x).latent_dist.mode()
+                z_load = loaded.encode(x).latent_dist.mode()
+                y_orig = vae.decode(z_orig).sample
+                y_load = loaded.decode(z_load).sample
+            self.assertEqual(_max_abs_diff(z_load, z_orig), 0.0)
+            self.assertEqual(_max_abs_diff(y_load, y_orig), 0.0)
+
 
 if __name__ == "__main__":
     unittest.main()

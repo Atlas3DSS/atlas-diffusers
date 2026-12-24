@@ -13,12 +13,16 @@ Built under the **Thank -> Break -> Remake -> Cite First Finder** workflow: cred
 
 ## Measured `t=0` vs `t=2` Delta
 
-All measurements are recorded verbatim in [evidence/parity_and_delta_receipt.json](evidence/parity_and_delta_receipt.json) (Python 3.12.3, PyTorch `2.13.0+cu130`, `diffusers 0.39.0.dev0` oracle, CPU float32).
+All measurements are recorded verbatim in [evidence/parity_and_delta_receipt.json](evidence/parity_and_delta_receipt.json).
+
+- **Hardware**: `AMD Ryzen 9 5900XT 16-Core Processor` (`x86_64`, 32 logical cores), `62.69 GiB` host RAM, `Linux 6.8.0-149-generic`
+- **Runtime**: Python `3.12.3`, PyTorch `2.13.0+cu130`, `diffusers 0.39.0.dev0` oracle, CPU `float32`
 
 | Metric | `diffusers 0.39.0.dev0` (`t=0`) | `atlas-diffusers 0.1.0` (`t=2`) | Ratio / Delta |
 | --- | ---: | ---: | ---: |
 | Package `.py` files | 942 | 6 | 157.0x fewer |
-| Package raw LOC | 534,908 | 3,098 | 172.66x reduction |
+| Package raw LOC | 534,908 | 3,123 | 171.28x reduction |
+| Exact duplicate functions (`ast_sieve`) | 2,843 | 0 | `t2_exact_dup_functions = 0` (`t1_alpha_dup = 0`) |
 | Cold import (package-only, no `torch`) | 3,079.13 ms | 11.60 ms | 265.44x faster |
 | Peak RSS (package-only) | 660.13 MB | 15.25 MB | 43.29x lower |
 | Cold import (with `torch` + model/scheduler) | 3,079.13 ms | 1,045.46 ms | 2.95x faster |
@@ -26,6 +30,25 @@ All measurements are recorded verbatim in [evidence/parity_and_delta_receipt.jso
 | `pickle` / `torch.load` / `eval` / `exec` calls | Legacy paths present | 0 | Strictly zero-pickle |
 
 `import atlas_diffusers` uses PEP 562 lazy attribute loading (`__getattr__`) and never imports `torch`, `numpy`, or `diffusers` at package import time. Both package-only and with-torch cold-import timings are reported transparently.
+
+### Per-Component CPU Float32 Forward Latency (`t=0` vs `t=2`)
+
+Median wall-clock latency over 15 runs after 3 warmups (`torch.no_grad`, single-process CPU `float32`, tiny-config parity workloads; see [evidence/parity_and_delta_receipt.json](evidence/parity_and_delta_receipt.json)):
+
+| Component | Workload | `diffusers` (`t=0`, ms) | `atlas-diffusers` (`t=2`, ms) | `t0 / t2` Ratio |
+| --- | --- | ---: | ---: | ---: |
+| `scheduler_ddim` | 5-step loop `[2,4,8,8]` | 0.420 | 0.320 | 1.31x |
+| `scheduler_euler` | 5-step loop `[2,4,8,8]` | 0.391 | 0.323 | 1.21x |
+| `scheduler_dpm_solver` | 6-step loop `[2,4,8,8]` | 0.902 | 0.807 | 1.12x |
+| `scheduler_flow_match_euler` | 5-step loop `[2,4,8,8]` | 0.144 | 0.111 | 1.30x |
+| `autoencoder_kl_2d` | encode+decode `[2,3,16,16]` | 4.661 | 4.222 | 1.10x |
+| `sd15_unet` | forward `[2,4,8,8]` | 6.166 | 5.236 | 1.18x |
+| `sdxl_unet` | forward `[2,4,8,8]` | 7.217 | 5.777 | 1.25x |
+| `dit_2d` | forward `[2,4,8,8]` | 1.130 | 0.955 | 1.18x |
+| `sd3_mmdit` | forward `[2,4,8,8]` | 1.331 | 1.117 | 1.19x |
+| `flux_mmdit` | forward `[2,9,8]` | 1.582 | 1.430 | 1.11x |
+
+On small CPU configs, the modest `1.10x–1.31x` latency advantage comes from reduced Python dispatch overhead. At full 83.65M-parameter VAE scale (below), runtime is dominated by PyTorch Conv2d/SDPA kernels, yielding near-parity forward latency (`5,107.15 ms` vs `5,116.26 ms` on SD1.5 VAE; `5,069.69 ms` vs `4,975.30 ms` on SDXL VAE).
 
 ## Verified Float32 Differential Parity
 
@@ -50,6 +73,33 @@ Additional verified invariants:
 - **Atlas Seam `Toggle-ON`**: deterministic repeat diff `0.0`, measured intervention delta `6.05e-02`.
 - **`safetensors` disk round-trip**: `save_file` -> `from_pretrained(tmpdir)` on SD1.5 UNet achieves `max_abs_diff == 0.0`; legacy `.bin`/`.pt`/`.ckpt`/`.pkl` files raise `ValueError`.
 
+## Show, Not Tell: Live Pretrained & Multi-Step Denoising Demos
+
+Executable demo script: [demos/run_diffusion_demos.py](demos/run_diffusion_demos.py) -> machine-readable receipt: [evidence/live_diffusion_demos.json](evidence/live_diffusion_demos.json). Checkpoints are resolved read-only from the local Hugging Face hub cache (`HF_HUB_CACHE` / `HF_HOME` / `~/.cache/huggingface/hub`) strictly via `.safetensors` (zero pickle).
+
+### Demos 1 & 2 — Full Real Pretrained VAEs (`83.65M` params, `335 MB` `.safetensors`)
+
+Side-by-side `encode -> latent -> decode` on a deterministic synthetic 256×256 geometric test pattern (`PIL`, CPU `float32`) against `diffusers.AutoencoderKL`, plus live `AtlasSeam` `vae_latent` hook round-trip:
+
+| Demo | Checkpoint (`repo_id@rev`) | Params / Keys | `encode_max_abs_diff` | `decode_max_abs_diff` | PSNR vs HF / Recon PSNR | `diffusers` vs `atlas` (ms) | `AtlasSeam` OFF -> ON -> OFF |
+| --- | --- | ---: | ---: | ---: | --- | --- | --- |
+| Demo 1 (SD1.5 VAE) | `stabilityai/sd-vae-ft-mse@31f26fde` | 83,653,863 / 248 | `0.0` | `0.0` | `inf` (`0` u8 diff) / `29.15 dB` | `5,107.15` vs `5,116.26` | `0.0` -> `4.84e-01` (`rep=0.0`) -> `0.0` |
+| Demo 2 (SDXL VAE) | `stabilityai/sdxl-vae@6f5909a7` | 83,653,863 / 248 | `0.0` | `0.0` | `inf` (`0` u8 diff) / `29.88 dB` | `5,069.69` vs `4,975.30` | `0.0` -> `6.80e-01` (`rep=0.0`) -> `0.0` |
+
+`atlas_diffusers.from_pretrained` transparently remaps pre-0.17 Hugging Face VAE attention keys (`query`/`key`/`value`/`proj_attn` -> `to_q`/`to_k`/`to_v`/`to_out.0`) while enforcing `strict=True` state-dict loading.
+
+### Demo 3 — 5-Step Chained Denoising Matrix (All 5 Denoiser Families + All 4 Schedulers + 1 Shared `AtlasSeam`)
+
+Full 5-step chained trajectory (`x_T -> ... -> x_0` via `retrieve_timesteps` + denoiser forward + scheduler `step()`) on seeded tiny-config `float32` weights with pass criterion `final_x0_max_abs_diff <= 1e-4` and one shared `AtlasSeam` instance (`post_block` + `scheduler_step_residual`) attached across every loop:
+
+| Loop (5 steps) | `final_x0_max_abs_diff` | `diffusers` (ms) | `atlas-diffusers` (ms) | Shared `AtlasSeam` OFF / ON / Restored | Status |
+| --- | ---: | ---: | ---: | --- | --- |
+| SD1.5 UNet + `DDIMScheduler` | `0.0` | 23.903 | 19.766 | `0.0` / `2.00e-01` (`rep=0.0`) / `0.0` | PASS |
+| SDXL UNet + `EulerDiscreteScheduler` | `0.0` | 31.599 | 25.522 | `0.0` / `2.45e-01` (`rep=0.0`) / `0.0` | PASS |
+| DiT + `DPMSolverMultistepScheduler` | `2.48e-05` | 6.188 | 5.268 | `0.0` / `3.73e-01` (`rep=0.0`) / `0.0` | PASS |
+| SD3 MMDiT + `FlowMatchEulerDiscreteScheduler` | `0.0` | 6.541 | 5.304 | `0.0` / `1.57e-01` (`rep=0.0`) / `0.0` | PASS |
+| Flux MMDiT + `FlowMatchEulerDiscreteScheduler` | `0.0` | 8.415 | 7.188 | `0.0` / `1.40e-01` (`rep=0.0`) / `0.0` | PASS |
+
 ## Quick Usage
 
 ```python
@@ -69,12 +119,13 @@ timesteps, num_steps = ad.retrieve_timesteps(scheduler, num_inference_steps=20)
 
 ```bash
 python3 -B -m unittest discover -s tests -v
+python3 -B demos/run_diffusion_demos.py
 sha256sum --strict -c SHA256SUMS.txt
 ```
 
 ## Scope, Limitations, and Honest Unknowns (`certifies_zero_unknowns: false`)
 
-- `certifies_zero_unknowns: false`: passing tiny-config float32 parity and mechanical static checks does **not** certify zero unobserved differences at full production weight scale, across all `bfloat16`/`float16` CUDA kernels, or for unimplemented config flags.
+- `certifies_zero_unknowns: false`: real pretrained `float32` parity is verified on full 83.65M-param SD1.5 and SDXL VAEs (`evidence/live_diffusion_demos.json`), while denoiser parity (UNet/DiT/SD3/Flux) is verified on seeded tiny-config `float32` weights. Passing these checks does **not** certify zero unobserved differences at full production denoiser weight scale, across all `bfloat16`/`float16` CUDA kernels, or for unimplemented config flags.
 - **Unverified / planned architectures**: `WanTransformer3DModel` (`wan_video_dit`) is registered in `specs/registry.json` as `planned_unverified` and raises `NotImplementedError` in `v0.1.0`. It is intentionally excluded from `verified_families`.
 - **Not included in `v0.1.0`**: text encoders (CLIP/T5 — pair with `atlas-transformers`), ControlNet/IP-Adapter/LoRA runtime adapters, 3D video VAEs, and full end-to-end multi-component pipeline wrappers.
 - **Zero-pickle policy**: `.bin`, `.pt`, `.pth`, `.ckpt`, and `.pkl` checkpoints are explicitly rejected. Convert legacy weights to `.safetensors` before loading.

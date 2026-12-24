@@ -123,6 +123,16 @@ class _BaseScheduler:
         self.seam: AtlasSeam = seam if seam is not None else DEFAULT_SEAM
         self.timesteps: torch.Tensor = torch.tensor([], dtype=torch.int64)
         self.num_inference_steps: int | None = None
+        self._step_index: int | None = None
+
+    def _init_step_index(self, timestep: int | float | torch.Tensor) -> None:
+        t = (
+            timestep.to(self.timesteps.device)
+            if isinstance(timestep, torch.Tensor)
+            else torch.tensor(timestep, device=self.timesteps.device)
+        )
+        idx = (self.timesteps == t).nonzero()
+        self._step_index = int(idx[0].item()) if len(idx) > 0 else 0
 
     @property
     def init_noise_sigma(self) -> float:
@@ -322,11 +332,6 @@ class EulerDiscreteScheduler(_BaseScheduler):
             return max_sigma
         return (max_sigma**2 + 1.0) ** 0.5
 
-    def _init_step_index(self, timestep: float | torch.Tensor) -> None:
-        t = timestep.to(self.timesteps.device) if isinstance(timestep, torch.Tensor) else torch.tensor(timestep, device=self.timesteps.device)
-        idx = (self.timesteps == t).nonzero()
-        self._step_index = int(idx[0].item()) if len(idx) > 0 else 0
-
     def scale_model_input(self, sample: torch.Tensor, timestep: float | torch.Tensor | None = None) -> torch.Tensor:
         if self._step_index is None:
             self._init_step_index(timestep if timestep is not None else self.timesteps[0])
@@ -507,11 +512,6 @@ class DPMSolverMultistepScheduler(_BaseScheduler):
         alpha_t = 1.0 / ((sigma**2 + 1) ** 0.5)
         sigma_t = sigma * alpha_t
         return alpha_t, sigma_t
-
-    def _init_step_index(self, timestep: int | torch.Tensor) -> None:
-        t = timestep.to(self.timesteps.device) if isinstance(timestep, torch.Tensor) else torch.tensor(timestep, device=self.timesteps.device)
-        idx = (self.timesteps == t).nonzero()
-        self._step_index = int(idx[0].item()) if len(idx) > 0 else 0
 
     def set_timesteps(
         self,
@@ -771,11 +771,6 @@ class FlowMatchEulerDiscreteScheduler(_BaseScheduler):
         if self.config["time_shift_type"] == "exponential":
             return math.exp(mu) / (math.exp(mu) + (1 / t - 1) ** sigma)
         return mu / (mu + (1 / t - 1) ** sigma)
-
-    def _init_step_index(self, timestep: float | torch.Tensor) -> None:
-        t = timestep.to(self.timesteps.device) if isinstance(timestep, torch.Tensor) else torch.tensor(timestep, device=self.timesteps.device)
-        idx = (self.timesteps == t).nonzero()
-        self._step_index = int(idx[0].item()) if len(idx) > 0 else 0
 
     def set_timesteps(
         self,

@@ -1,0 +1,354 @@
+{
+  "schema": "atlas_diffusers_live_demos/v1",
+  "certifies_zero_unknowns": false,
+  "measured_utc": "2026-12-24T05:27:08Z",
+  "runtime": {
+    "python": "3.12.3",
+    "torch": "2.13.0+cu130",
+    "diffusers_oracle": "0.39.0.dev0",
+    "device": "cpu",
+    "dtype": "float32"
+  },
+  "hardware": {
+    "cpu_model": "AMD Ryzen 9 5900XT 16-Core Processor",
+    "architecture": "x86_64",
+    "logical_cores": 32,
+    "os": "Linux 6.8.0-149-generic",
+    "host_ram_gib": 62.69,
+    "host_ram_kib": 65739036
+  },
+  "summary": {
+    "demo_1_real_sd15_vae_pass": true,
+    "demo_2_real_sdxl_vae_pass": true,
+    "demo_3_all_5_loops_pass_1e4": true,
+    "demo_3_all_toggle_off_bit_exact": true,
+    "all_demos_pass": true
+  },
+  "demos": {
+    "demo_1_real_sd15_vae": {
+      "demo_id": "demo_1_real_sd15_vae",
+      "label": "SD1.5 VAE (stabilityai/sd-vae-ft-mse)",
+      "init_mode": "real_pretrained_safetensors",
+      "checkpoint": {
+        "repo_id": "stabilityai/sd-vae-ft-mse",
+        "revision": "31f26fdeee1355a5c34592e401dd41e45d25a493",
+        "weights_file": "diffusion_pytorch_model.safetensors",
+        "weights_bytes": 334643276,
+        "weights_sha256": "a1d993488569e928462932c8c38a0760b874d166399b14414135bd9c42df5815",
+        "loader": "safetensors_only_zero_pickle"
+      },
+      "input_spec": {
+        "type": "deterministic_synthetic_256x256_geometric_test_pattern",
+        "shape": [
+          1,
+          3,
+          256,
+          256
+        ],
+        "dtype": "float32",
+        "rgb_u8_sha256": "f3cc4f64ba0e7eb30eb8420adfaab36c38d14a4a9f0e7a58395534d2e1104aa8"
+      },
+      "model_stats": {
+        "hf_class": "AutoencoderKL",
+        "atlas_class": "AtomicAutoencoderKL",
+        "params": 83653863,
+        "state_dict_keys": 248,
+        "latent_shape": [
+          1,
+          4,
+          32,
+          32
+        ]
+      },
+      "parity": {
+        "encode_max_abs_diff": 0.0,
+        "decode_max_abs_diff": 0.0,
+        "hf_vs_atlas_pixel_mse": 0.0,
+        "pixel_psnr_db_vs_hf": "inf",
+        "pixel_max_abs_diff_u8": 0,
+        "input_reconstruction_psnr_db_hf": 29.1509,
+        "input_reconstruction_psnr_db_atlas": 29.1509,
+        "pass_1e5": true
+      },
+      "latency_ms": {
+        "hf_load_ms": 5483.7,
+        "atlas_load_ms": 520.32,
+        "hf_encode_decode_ms": 5107.15,
+        "atlas_encode_decode_ms": 5116.26
+      },
+      "atlas_seam_vae_latent": {
+        "hook_point": "vae_latent",
+        "toggle_off_encode_max_abs_diff": 0.0,
+        "toggle_off_decode_max_abs_diff": 0.0,
+        "toggle_off_hooks_fired": 0,
+        "toggle_on_latent_effect_max_abs_diff": 0.8082895278930664,
+        "toggle_on_decode_effect_max_abs_diff": 0.4837628901004791,
+        "toggle_on_repeat_max_abs_diff": 0.0,
+        "toggle_on_hooks_fired": 2,
+        "toggle_on_events": [
+          "encode",
+          "decode"
+        ],
+        "toggle_on_events_deterministic": true,
+        "toggle_off_restored_max_abs_diff": 0.0,
+        "toggle_off_restored_hooks_fired": 0
+      }
+    },
+    "demo_2_real_sdxl_vae": {
+      "demo_id": "demo_2_real_sdxl_vae",
+      "label": "SDXL VAE (stabilityai/sdxl-vae)",
+      "init_mode": "real_pretrained_safetensors",
+      "checkpoint": {
+        "repo_id": "stabilityai/sdxl-vae",
+        "revision": "6f5909a7e596173e25d4e97b07fd19cdf9611c76",
+        "weights_file": "diffusion_pytorch_model.safetensors",
+        "weights_bytes": 334643268,
+        "weights_sha256": "1598f3d24932bcfe6634e8b618ea1e30ab1d57f5aad13a6d2de446d2199f2341",
+        "loader": "safetensors_only_zero_pickle"
+      },
+      "input_spec": {
+        "type": "deterministic_synthetic_256x256_geometric_test_pattern",
+        "shape": [
+          1,
+          3,
+          256,
+          256
+        ],
+        "dtype": "float32",
+        "rgb_u8_sha256": "f3cc4f64ba0e7eb30eb8420adfaab36c38d14a4a9f0e7a58395534d2e1104aa8"
+      },
+      "model_stats": {
+        "hf_class": "AutoencoderKL",
+        "atlas_class": "AtomicAutoencoderKL",
+        "params": 83653863,
+        "state_dict_keys": 248,
+        "latent_shape": [
+          1,
+          4,
+          32,
+          32
+        ]
+      },
+      "parity": {
+        "encode_max_abs_diff": 0.0,
+        "decode_max_abs_diff": 0.0,
+        "hf_vs_atlas_pixel_mse": 0.0,
+        "pixel_psnr_db_vs_hf": "inf",
+        "pixel_max_abs_diff_u8": 0,
+        "input_reconstruction_psnr_db_hf": 29.8794,
+        "input_reconstruction_psnr_db_atlas": 29.8794,
+        "pass_1e5": true
+      },
+      "latency_ms": {
+        "hf_load_ms": 20.85,
+        "atlas_load_ms": 338.75,
+        "hf_encode_decode_ms": 5069.69,
+        "atlas_encode_decode_ms": 4975.3
+      },
+      "atlas_seam_vae_latent": {
+        "hook_point": "vae_latent",
+        "toggle_off_encode_max_abs_diff": 0.0,
+        "toggle_off_decode_max_abs_diff": 0.0,
+        "toggle_off_hooks_fired": 0,
+        "toggle_on_latent_effect_max_abs_diff": 1.3531246185302734,
+        "toggle_on_decode_effect_max_abs_diff": 0.6804772615432739,
+        "toggle_on_repeat_max_abs_diff": 0.0,
+        "toggle_on_hooks_fired": 2,
+        "toggle_on_events": [
+          "encode",
+          "decode"
+        ],
+        "toggle_on_events_deterministic": true,
+        "toggle_off_restored_max_abs_diff": 0.0,
+        "toggle_off_restored_hooks_fired": 0
+      }
+    },
+    "demo_3_multistep_denoising_matrix": {
+      "demo_id": "demo_3_multistep_denoising_matrix",
+      "description": "5-step chained denoising loop parity across all 5 denoiser families, all 4 schedulers, and 1 shared AtlasSeam instance",
+      "num_steps": 5,
+      "shared_seam_hook_points": [
+        "post_block",
+        "scheduler_step_residual"
+      ],
+      "all_pass_1e4": true,
+      "all_toggle_off_bit_exact": true,
+      "loops": {
+        "sd15_unet_ddim": {
+          "label": "SD1.5 UNet + DDIMScheduler",
+          "init_mode": "seeded_random_fp32_tiny_config",
+          "hf_model_class": "UNet2DConditionModel",
+          "atlas_model_class": "AtomicUNet2D",
+          "scheduler_class": "DDIMScheduler",
+          "num_steps": 5,
+          "latent_shape": [
+            1,
+            4,
+            8,
+            8
+          ],
+          "final_x0_max_abs_diff": 0.0,
+          "per_step_max_abs_diffs": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "pass_1e4": true,
+          "hf_wall_ms_median": 23.903,
+          "atlas_wall_ms_median": 19.766,
+          "unified_atlas_seam": {
+            "toggle_off_vs_unhooked_max_abs_diff": 0.0,
+            "toggle_off_hooks_fired": 0,
+            "toggle_on_effect_max_abs_diff": 0.19996118545532227,
+            "toggle_on_repeat_max_abs_diff": 0.0,
+            "toggle_on_hooks_fired": 30,
+            "toggle_on_events_deterministic": true,
+            "toggle_off_restored_max_abs_diff": 0.0,
+            "toggle_off_restored_hooks_fired": 0
+          }
+        },
+        "sdxl_unet_euler": {
+          "label": "SDXL UNet + EulerDiscreteScheduler",
+          "init_mode": "seeded_random_fp32_tiny_config",
+          "hf_model_class": "UNet2DConditionModel",
+          "atlas_model_class": "AtomicUNet2D",
+          "scheduler_class": "EulerDiscreteScheduler",
+          "num_steps": 5,
+          "latent_shape": [
+            1,
+            4,
+            8,
+            8
+          ],
+          "final_x0_max_abs_diff": 0.0,
+          "per_step_max_abs_diffs": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "pass_1e4": true,
+          "hf_wall_ms_median": 31.599,
+          "atlas_wall_ms_median": 25.522,
+          "unified_atlas_seam": {
+            "toggle_off_vs_unhooked_max_abs_diff": 0.0,
+            "toggle_off_hooks_fired": 0,
+            "toggle_on_effect_max_abs_diff": 0.24457815289497375,
+            "toggle_on_repeat_max_abs_diff": 0.0,
+            "toggle_on_hooks_fired": 30,
+            "toggle_on_events_deterministic": true,
+            "toggle_off_restored_max_abs_diff": 0.0,
+            "toggle_off_restored_hooks_fired": 0
+          }
+        },
+        "dit_dpm_solver": {
+          "label": "DiT + DPMSolverMultistepScheduler",
+          "init_mode": "seeded_random_fp32_tiny_config",
+          "hf_model_class": "DiTTransformer2DModel",
+          "atlas_model_class": "AtomicDiT",
+          "scheduler_class": "DPMSolverMultistepScheduler",
+          "num_steps": 5,
+          "latent_shape": [
+            1,
+            4,
+            8,
+            8
+          ],
+          "final_x0_max_abs_diff": 2.47955322265625e-05,
+          "per_step_max_abs_diffs": [
+            5.4836273193359375e-06,
+            1.0013580322265625e-05,
+            1.52587890625e-05,
+            2.09808349609375e-05,
+            2.47955322265625e-05
+          ],
+          "pass_1e4": true,
+          "hf_wall_ms_median": 6.188,
+          "atlas_wall_ms_median": 5.268,
+          "unified_atlas_seam": {
+            "toggle_off_vs_unhooked_max_abs_diff": 0.0,
+            "toggle_off_hooks_fired": 0,
+            "toggle_on_effect_max_abs_diff": 0.37253570556640625,
+            "toggle_on_repeat_max_abs_diff": 0.0,
+            "toggle_on_hooks_fired": 15,
+            "toggle_on_events_deterministic": true,
+            "toggle_off_restored_max_abs_diff": 0.0,
+            "toggle_off_restored_hooks_fired": 0
+          }
+        },
+        "sd3_mmdit_flow_match": {
+          "label": "SD3 MMDiT + FlowMatchEulerDiscreteScheduler",
+          "init_mode": "seeded_random_fp32_tiny_config",
+          "hf_model_class": "SD3Transformer2DModel",
+          "atlas_model_class": "AtomicMMDiT",
+          "scheduler_class": "FlowMatchEulerDiscreteScheduler",
+          "num_steps": 5,
+          "latent_shape": [
+            1,
+            4,
+            8,
+            8
+          ],
+          "final_x0_max_abs_diff": 0.0,
+          "per_step_max_abs_diffs": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "pass_1e4": true,
+          "hf_wall_ms_median": 6.541,
+          "atlas_wall_ms_median": 5.304,
+          "unified_atlas_seam": {
+            "toggle_off_vs_unhooked_max_abs_diff": 0.0,
+            "toggle_off_hooks_fired": 0,
+            "toggle_on_effect_max_abs_diff": 0.15721631050109863,
+            "toggle_on_repeat_max_abs_diff": 0.0,
+            "toggle_on_hooks_fired": 15,
+            "toggle_on_events_deterministic": true,
+            "toggle_off_restored_max_abs_diff": 0.0,
+            "toggle_off_restored_hooks_fired": 0
+          }
+        },
+        "flux_mmdit_flow_match": {
+          "label": "Flux MMDiT + FlowMatchEulerDiscreteScheduler",
+          "init_mode": "seeded_random_fp32_tiny_config",
+          "hf_model_class": "FluxTransformer2DModel",
+          "atlas_model_class": "AtomicMMDiT",
+          "scheduler_class": "FlowMatchEulerDiscreteScheduler",
+          "num_steps": 5,
+          "latent_shape": [
+            1,
+            9,
+            8
+          ],
+          "final_x0_max_abs_diff": 0.0,
+          "per_step_max_abs_diffs": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "pass_1e4": true,
+          "hf_wall_ms_median": 8.415,
+          "atlas_wall_ms_median": 7.188,
+          "unified_atlas_seam": {
+            "toggle_off_vs_unhooked_max_abs_diff": 0.0,
+            "toggle_off_hooks_fired": 0,
+            "toggle_on_effect_max_abs_diff": 0.14012551307678223,
+            "toggle_on_repeat_max_abs_diff": 0.0,
+            "toggle_on_hooks_fired": 15,
+            "toggle_on_events_deterministic": true,
+            "toggle_off_restored_max_abs_diff": 0.0,
+            "toggle_off_restored_hooks_fired": 0
+          }
+        }
+      }
+    }
+  }
+}

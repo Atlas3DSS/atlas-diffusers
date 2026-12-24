@@ -82,6 +82,35 @@ def from_config(config: dict[str, Any], *, seam: AtlasSeam | None = None) -> Any
     raise ValueError(f"Unsupported Hugging Face class {cls_name!r}.")
 
 
+_LEGACY_ATTN_KEY_REPLACEMENTS: tuple[tuple[str, str], ...] = (
+    (".query.", ".to_q."),
+    (".key.", ".to_k."),
+    (".value.", ".to_v."),
+    (".proj_attn.", ".to_out.0."),
+)
+
+
+def _normalize_legacy_hf_state_dict(
+    state_dict: dict[str, torch.Tensor],
+    expected_keys: set[str],
+) -> dict[str, torch.Tensor]:
+    """Remap pre-0.17 HF diffusers attention keys (query/key/value/proj_attn) to canonical keys."""
+    normalized: dict[str, torch.Tensor] = {}
+    for key, tensor in state_dict.items():
+        if key in expected_keys:
+            normalized[key] = tensor
+            continue
+        remapped = key
+        for old, new in _LEGACY_ATTN_KEY_REPLACEMENTS:
+            if old in remapped:
+                candidate = remapped.replace(old, new)
+                if candidate in expected_keys:
+                    remapped = candidate
+                    break
+        normalized[remapped] = tensor
+    return normalized
+
+
 def from_pretrained(
     model_dir: str | pathlib.Path,
     *,
@@ -111,6 +140,7 @@ def from_pretrained(
 
     model = from_config(cfg, seam=seam)
     state_dict = safe_safetensors_loader(root, device=device, dtype=dtype)
+    state_dict = _normalize_legacy_hf_state_dict(state_dict, set(model.state_dict().keys()))
     if dtype is not None:
         model = model.to(device=device, dtype=dtype)
     else:
