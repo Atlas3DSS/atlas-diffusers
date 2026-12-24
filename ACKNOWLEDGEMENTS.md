@@ -27,3 +27,11 @@ Every architectural block and solver primitive in `atlas-diffusers` traces to fo
 13. **Wan (Video Diffusion Transformer, roadmap reference)**: Wan Team, Alibaba (2025), *Wan: Open and Advanced Large-Scale Video Generative Models*.
 14. **Rotary Position Embeddings (RoPE)**: Jianlin Su, Yu Lu, Shengfeng Pan, Ahmed Murtadha, Bo Wen, and Yunfeng Liu (2021), *RoFormer: Enhanced Transformer with Rotary Position Embedding*.
 15. **Plato's Key (upstream residual/representation method cited in Atlas seam compatibility)**: Stanford Hazy Research.
+16. **2-Bit Saturating Hysteresis Counters**: James E. Smith (1981), *A Study of Branch Prediction Strategies*, ISCA 1981.
+17. **Four-Valued Epistemic Logic**: Nuel D. Belnap Jr. (1977), *A Useful Four-Valued Logic*, in *Modern Uses of Multiple-Valued Logic*, Reidel.
+18. **Dependency-Directed Backtracking & Nogoods**: Richard M. Stallman and Gerald Jay Sussman (1977), *Forward Reasoning and Dependency-Directed Backtracking in a System for Computer-Aided Circuit Analysis*, Artificial Intelligence 9(2).
+19. **Multistep Linear Extrapolation (Adams-Bashforth)**: Francis Bashforth and John Couch Adams (1883), *An Attempt to Test the Theories of Capillary Action*, Cambridge University Press.
+20. **Predictor-Corrector ODE Integration**: Karl Heun (1900), *Neue Methoden zur approximativen Integration der Differentialgleichungen einer unabhängigen Veränderlichen*, Zeitschrift für Mathematik und Physik 45.
+21. **DeepCache (Training-Free Diffusion Feature Caching)**: Xinyin Ma, Gongfan Fang, and Xinchao Wang (2024), *DeepCache: Accelerating Diffusion Models for Free*, CVPR 2024.
+22. **TeaCache (Timestep Embedding-Aware Diffusion Caching)**: Feng Liu, Shiwei Zhang, Xiaofeng Wang, Yujie Wei, Haonan Qiu, Yuzhong Zhao, Yingya Zhang, Qixiang Ye, and Fang Wan (2024), *Timestep Embedding Tells: It's Time to Cache for Video Diffusion Model* (TeaCache).
+23. **TaylorSeer (Feature Forecasting for Diffusion Acceleration)**: Jiacheng Liu, Chang Zou, Yuanhuiyi Lyu, Junjie Chen, and Linfeng Zhang (2025), *From Reusing to Forecasting: Accelerating Diffusion Models with TaylorSeers* (TaylorSeer).

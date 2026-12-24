@@ -28,18 +28,18 @@
   "t2_atlas_diffusers": {
     "package": "atlas_diffusers",
     "version": "0.1.0",
-    "package_py_files": 6,
-    "package_raw_loc": 3123,
-    "test_py_files": 1,
-    "test_raw_loc": 555,
+    "package_py_files": 8,
+    "package_raw_loc": 3827,
+    "test_py_files": 2,
+    "test_raw_loc": 1084,
     "cold_import_package_only_ms_runs": [
-      11.342,
-      12.51,
-      11.6,
-      12.282,
-      11.258
+      11.966,
+      12.056,
+      11.682,
+      11.371,
+      12.226
     ],
-    "cold_import_package_only_ms_median": 11.6,
+    "cold_import_package_only_ms_median": 11.966,
     "peak_rss_package_only_mb": 15.25,
     "cold_import_with_torch_ms_runs": [
       1319.722,
@@ -48,9 +48,9 @@
     ],
     "cold_import_with_torch_ms_median": 1045.464,
     "peak_rss_with_torch_mb": 499.68,
-    "loc_reduction_factor": 171.28,
-    "py_file_reduction_factor": 157.0,
-    "cold_import_speedup_package_only": 265.44,
+    "loc_reduction_factor": 139.77,
+    "py_file_reduction_factor": 117.75,
+    "cold_import_speedup_package_only": 257.32,
     "cold_import_speedup_with_torch": 2.95,
     "zero_pickle": true,
     "unsafe_torch_load_calls": 0,
@@ -58,12 +58,12 @@
     "t2_exact_dup_functions": 0,
     "t2_alpha_dup_functions": 0,
     "t2_ast_sieve": {
-      "py_files": 6,
+      "py_files": 8,
       "parse_errors": 0,
       "copied_from_markers": 0,
-      "sieve_raw_loc": 3129,
-      "stripped_loc": 1806,
-      "nontrivial_funcs": 139,
+      "sieve_raw_loc": 3835,
+      "stripped_loc": 2164,
+      "nontrivial_funcs": 157,
       "t0_exact_dup_funcs": 0,
       "t1_alpha_dup_funcs": 0
     }
@@ -243,6 +243,7 @@
         "speedup_t0_over_t2": 1.11
       }
     },
-    "real_pretrained_vae_demos_receipt": "evidence/live_diffusion_demos.json"
+    "real_pretrained_vae_demos_receipt": "evidence/live_diffusion_demos.json",
+    "platonic_scheduler_benchmark_receipt": "evidence/platonic_scheduler_benchmark.json"
   }
 }

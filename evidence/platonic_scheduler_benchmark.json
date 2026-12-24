@@ -1,0 +1,207 @@
+{
+  "schema": "atlas_platonic_scheduler_benchmark/v1",
+  "certifies_zero_unknowns": false,
+  "measured_utc": "2026-12-24T06:29:35Z",
+  "runtime": {
+    "python": "3.12.3",
+    "torch": "2.13.0+cu130",
+    "device": "cpu",
+    "dtype": "float32"
+  },
+  "vae_oracle": {
+    "repo_id": "stabilityai/sd-vae-ft-mse",
+    "revision": "31f26fdeee1355a5c34592e401dd41e45d25a493",
+    "input_pattern_sha256": "7a6ae686a639cd13581fec454ae4ec1c9e2845b622a89e1a4e5d10b068d308c0",
+    "latent_shape": [
+      1,
+      4,
+      32,
+      32
+    ]
+  },
+  "verdicts": {
+    "K1_TOGGLE_OFF_BIT_EXACT": "PASS",
+    "K2_BEATS_UNIFORM_SKIP_AT_EQUAL_NFE": "PASS",
+    "K3_E2E_MULTIMODAL_ZERO_HF_IMPORTS": "PASS"
+  },
+  "benchmarks": {
+    "flow_match_euler": {
+      "family": "flow_match_euler_flux_sd3_style",
+      "num_steps": 20,
+      "toggle_off_max_abs_diff": 0.0,
+      "toggle_off_bit_exact": true,
+      "oracle_20step": {
+        "nfe_used": 20,
+        "wall_ms": 694.82
+      },
+      "atlas_platonic": {
+        "config": {
+          "tau_good": 0.08,
+          "tau_maybe": 0.2,
+          "max_consecutive_skips": 2,
+          "extrapolation_order": 2
+        },
+        "nfe_used": 12,
+        "skips": 8,
+        "nogood_recycles": 0,
+        "wall_ms": 421.68,
+        "wall_speedup_vs_oracle": 1.648,
+        "nfe_reduction_pct": 40.0,
+        "latent_l2_vs_oracle": 0.020333,
+        "decoded_psnr_db_vs_oracle": 75.7542,
+        "state_histogram": {
+          "01_NO_GOOD": 0,
+          "00-_LIKELY_NO_GOOD": 3,
+          "00+_MAYBE_GOOD": 9,
+          "10_PROBABLY_GOOD": 8
+        },
+        "skipped_steps": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          11,
+          12
+        ]
+      },
+      "naive_uniform_skip_equal_nfe": {
+        "nfe_used": 12,
+        "skips": 8,
+        "wall_ms": 416.36,
+        "latent_l2_vs_oracle": 2.596689,
+        "decoded_psnr_db_vs_oracle": 34.4291,
+        "skipped_steps": [
+          2,
+          4,
+          7,
+          9,
+          11,
+          13,
+          16,
+          18
+        ]
+      },
+      "comparison": {
+        "exact_same_nfe": true,
+        "l2_error_reduction_factor": 127.707,
+        "psnr_gain_db": 41.3251,
+        "beats_uniform_on_l2": true,
+        "beats_uniform_on_psnr": true,
+        "k2_family_pass": true
+      }
+    },
+    "ddim": {
+      "family": "ddim_sd15_style",
+      "num_steps": 20,
+      "toggle_off_max_abs_diff": 0.0,
+      "toggle_off_bit_exact": true,
+      "oracle_20step": {
+        "nfe_used": 20,
+        "wall_ms": 701.62
+      },
+      "atlas_platonic": {
+        "config": {
+          "tau_good": 0.08,
+          "tau_maybe": 0.2,
+          "max_consecutive_skips": 2,
+          "extrapolation_order": 2
+        },
+        "nfe_used": 13,
+        "skips": 7,
+        "nogood_recycles": 0,
+        "wall_ms": 447.88,
+        "wall_speedup_vs_oracle": 1.567,
+        "nfe_reduction_pct": 35.0,
+        "latent_l2_vs_oracle": 0.080001,
+        "decoded_psnr_db_vs_oracle": 66.0762,
+        "state_histogram": {
+          "01_NO_GOOD": 0,
+          "00-_LIKELY_NO_GOOD": 1,
+          "00+_MAYBE_GOOD": 12,
+          "10_PROBABLY_GOOD": 7
+        },
+        "skipped_steps": [
+          2,
+          3,
+          5,
+          6,
+          13,
+          15,
+          17
+        ]
+      },
+      "naive_uniform_skip_equal_nfe": {
+        "nfe_used": 13,
+        "skips": 7,
+        "wall_ms": 444.02,
+        "latent_l2_vs_oracle": 0.552487,
+        "decoded_psnr_db_vs_oracle": 50.8639,
+        "skipped_steps": [
+          2,
+          5,
+          7,
+          10,
+          13,
+          15,
+          18
+        ]
+      },
+      "comparison": {
+        "exact_same_nfe": true,
+        "l2_error_reduction_factor": 6.906,
+        "psnr_gain_db": 15.2123,
+        "beats_uniform_on_l2": true,
+        "beats_uniform_on_psnr": true,
+        "k2_family_pass": true
+      }
+    }
+  },
+  "e2e_multimodal_zero_hf": {
+    "encoder_repo": "BAAI/bge-small-en-v1.5",
+    "encoder_revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+    "vae_repo": "stabilityai/sd-vae-ft-mse",
+    "vae_revision": "31f26fdeee1355a5c34592e401dd41e45d25a493",
+    "prompt": "geometric brass astrolabe on a wooden desk in soft studio light",
+    "token_count": 13,
+    "encoder_hidden_shape": [
+      1,
+      13,
+      384
+    ],
+    "projected_conditioning_shape": [
+      1,
+      13,
+      32
+    ],
+    "decoded_image_shape": [
+      1,
+      3,
+      256,
+      256
+    ],
+    "decoded_image_finite": true,
+    "nfe_used": 5,
+    "steps_total": 6,
+    "skips": 1,
+    "state_histogram": {
+      "01_NO_GOOD": 0,
+      "00-_LIKELY_NO_GOOD": 0,
+      "00+_MAYBE_GOOD": 5,
+      "10_PROBABLY_GOOD": 1
+    },
+    "timing_ms": {
+      "bge_load_ms": 13.34,
+      "bge_encode_ms": 26.3,
+      "denoising_ms": 173.52,
+      "vae_decode_ms": 3467.25,
+      "pipeline_total_ms": 3641.09
+    },
+    "hf_imports_present": {
+      "transformers": false,
+      "diffusers": false
+    },
+    "k3_zero_hf_imports_pass": true
+  }
+}

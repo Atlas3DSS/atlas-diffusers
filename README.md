@@ -8,7 +8,7 @@ Built under the **Thank -> Break -> Remake -> Cite First Finder** workflow: cred
 
 - **T0 Declarative Registry** (`atlas_diffusers/specs/registry.json`): Data-driven architecture and scheduler routing table mapping Hugging Face `_class_name` values to unified substrates instead of per-pipeline file copies.
 - **T1 Canonical Primitives** (`atlas_diffusers/primitives.py`): Single canonical implementations of `retrieve_timesteps` (138 copies in `diffusers 0.39.0.dev0`), `prepare_extra_step_kwargs` (112 copies), `retrieve_latents` (104 copies), `sinusoidal_timestep_embedding`, `get_2d_sincos_pos_embed`, `group_norm_silu_resnet_block`, `adaln_zero_modulate`, `adaln_continuous_modulate`, `cross_and_joint_attention` (PyTorch SDPA), `axial_nd_rope`, and `safe_safetensors_loader`.
-- **T2 Minimal Core** (`atlas_diffusers/schedulers.py`, `atlas_diffusers/models.py`, `atlas_diffusers/bridge.py`): Four schedulers, four unified model classes covering six denoiser/VAE architectures, direct `from_pretrained(dir)` + `from_hf_model(hf_obj)` bridges, and lazy multimodal serving hooks (`vllm_omni`, `sglang_diffusion`, `openai_images`).
+- **T2 Minimal Core** (`atlas_diffusers/schedulers.py`, `atlas_diffusers/models.py`, `atlas_diffusers/bridge.py`, `atlas_diffusers/platonic_scheduler.py`, `atlas_diffusers/multimodal_bridge.py`): Four verified base schedulers, four unified model classes covering six denoiser/VAE architectures, direct `from_pretrained(dir)` + `from_hf_model(hf_obj)` bridges, `AtlasPlatonicScheduler` (4-state causal adaptive scheduler wrapper with default `enabled=False`), a zero-HF `atlas-transformers -> atlas-diffusers` multimodal bridge (`run_multimodal_latent_pipeline`), and lazy multimodal serving hooks (`vllm_omni`, `sglang_diffusion`, `openai_images`).
 - **Universal Atlas Extension Seam** (`atlas_diffusers/seam.py`): Single hook registry (`post_timestep_embed`, `attn_kv_cache`, `post_block`, `scheduler_step_residual`, `vae_latent`) with `enabled=False` by default (`Toggle-OFF == 0.0` bit-exact identity). Supports attaching Atlas Molt, Bolt, Verified Ledger (T0), N-Gram/Trie caches (T1), Language Falsification Generator (LFG), Ternary kernels, Plato's Key (Stanford Hazy Research), and Visual Diphthongs across all supported models from one hook interface.
 
 ## Measured `t=0` vs `t=2` Delta
@@ -20,10 +20,10 @@ All measurements are recorded verbatim in [evidence/parity_and_delta_receipt.jso
 
 | Metric | `diffusers 0.39.0.dev0` (`t=0`) | `atlas-diffusers 0.1.0` (`t=2`) | Ratio / Delta |
 | --- | ---: | ---: | ---: |
-| Package `.py` files | 942 | 6 | 157.0x fewer |
-| Package raw LOC | 534,908 | 3,123 | 171.28x reduction |
+| Package `.py` files | 942 | 8 | 117.75x fewer |
+| Package raw LOC | 534,908 | 3,827 | 139.77x reduction |
 | Exact duplicate functions (`ast_sieve`) | 2,843 | 0 | `t2_exact_dup_functions = 0` (`t1_alpha_dup = 0`) |
-| Cold import (package-only, no `torch`) | 3,079.13 ms | 11.60 ms | 265.44x faster |
+| Cold import (package-only, no `torch`) | 3,079.13 ms | 11.97 ms | 257.32x faster |
 | Peak RSS (package-only) | 660.13 MB | 15.25 MB | 43.29x lower |
 | Cold import (with `torch` + model/scheduler) | 3,079.13 ms | 1,045.46 ms | 2.95x faster |
 | Peak RSS (with `torch` + model/scheduler) | 660.13 MB | 499.68 MB | 1.32x lower |
@@ -100,6 +100,21 @@ Full 5-step chained trajectory (`x_T -> ... -> x_0` via `retrieve_timesteps` + d
 | SD3 MMDiT + `FlowMatchEulerDiscreteScheduler` | `0.0` | 6.541 | 5.304 | `0.0` / `1.57e-01` (`rep=0.0`) / `0.0` | PASS |
 | Flux MMDiT + `FlowMatchEulerDiscreteScheduler` | `0.0` | 8.415 | 7.188 | `0.0` / `1.40e-01` (`rep=0.0`) / `0.0` | PASS |
 
+### Demo 4 — `AtlasPlatonicScheduler` (4-State Adaptive Scheduler) + Zero-HF E2E Multimodal Bridge
+
+Executable benchmark: [demos/bench_platonic_scheduler.py](demos/bench_platonic_scheduler.py) -> machine-readable receipt: [evidence/platonic_scheduler_benchmark.json](evidence/platonic_scheduler_benchmark.json).
+
+`AtlasPlatonicScheduler` wraps any of the four verified base schedulers with a causal 4-state controller (`10_PROBABLY_GOOD`, `00+_MAYBE_GOOD`, `00-_LIKELY_NO_GOOD`, `01_NO_GOOD`), Smith (1981) 2-bit saturating hysteresis, Adams-Bashforth velocity extrapolation, and a T0 nogood recycle floor back to the exact wrapped base step. Default `enabled=False` produces bit-exact `0.0` diff (`torch.equal`) across all 4 schedulers and all 5 denoisers (`K1_TOGGLE_OFF_BIT_EXACT: PASS`).
+
+On 20-step smooth + phase-transition latent trajectories decoded through real pretrained `stabilityai/sd-vae-ft-mse` (`[1, 4, 32, 32] -> [1, 3, 256, 256]`, `tau_good=0.08`, `tau_maybe=0.20`, `max_consecutive_skips=2`, `extrapolation_order=2`), compared against Naive Uniform Skip at the **exact same neural NFE count** (`K2_BEATS_UNIFORM_SKIP_AT_EQUAL_NFE: PASS`):
+
+| Scheduler Family | NFE (vs 20 Oracle) | Platonic L2 vs Oracle | Uniform Skip L2 (Same NFE) | L2 Reduction | Platonic PSNR vs Oracle | Uniform PSNR (Same NFE) | Wall Speedup vs Oracle |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `FlowMatchEulerDiscreteScheduler` (`Flux`/`SD3` style) | `12 / 20` | `0.020333` | `2.596689` | `127.71x` | `75.75 dB` | `34.43 dB` (`+41.33 dB`) | `1.648x` |
+| `DDIMScheduler` (`SD1.5` style) | `13 / 20` | `0.080001` | `0.552487` | `6.91x` | `66.08 dB` | `50.86 dB` (`+15.21 dB`) | `1.567x` |
+
+- **Zero-HF E2E Multimodal Check (`K3_E2E_MULTIMODAL_ZERO_HF_IMPORTS: PASS`)**: `run_multimodal_latent_pipeline` pipes real pretrained `BAAI/bge-small-en-v1.5` (`atlas-transformers`, `[1, 13, 384]`) -> linear projection (`[1, 13, 32]`) -> `AtomicUNet2D` driven by `AtlasPlatonicScheduler` (`5/6` NFEs) -> real pretrained `stabilityai/sd-vae-ft-mse` -> finite `[1, 3, 256, 256]` RGB image with `transformers` and `diffusers` strictly absent from `sys.modules`.
+
 ## Quick Usage
 
 ```python
@@ -120,14 +135,15 @@ timesteps, num_steps = ad.retrieve_timesteps(scheduler, num_inference_steps=20)
 ```bash
 python3 -B -m unittest discover -s tests -v
 python3 -B demos/run_diffusion_demos.py
+python3 -B demos/bench_platonic_scheduler.py
 sha256sum --strict -c SHA256SUMS.txt
 ```
 
 ## Scope, Limitations, and Honest Unknowns (`certifies_zero_unknowns: false`)
 
-- `certifies_zero_unknowns: false`: real pretrained `float32` parity is verified on full 83.65M-param SD1.5 and SDXL VAEs (`evidence/live_diffusion_demos.json`), while denoiser parity (UNet/DiT/SD3/Flux) is verified on seeded tiny-config `float32` weights. Passing these checks does **not** certify zero unobserved differences at full production denoiser weight scale, across all `bfloat16`/`float16` CUDA kernels, or for unimplemented config flags.
+- `certifies_zero_unknowns: false`: real pretrained `float32` parity is verified on full 83.65M-param SD1.5 and SDXL VAEs (`evidence/live_diffusion_demos.json`), while denoiser parity (UNet/DiT/SD3/Flux) is verified on seeded tiny-config `float32` weights and `AtlasPlatonicScheduler` equal-NFE Pareto gains are measured on controlled 20-step smooth + phase-transition latent trajectories decoded with real `stabilityai/sd-vae-ft-mse` (`evidence/platonic_scheduler_benchmark.json`). Passing these checks does **not** certify zero unobserved differences at full production denoiser weight scale, across all `bfloat16`/`float16` CUDA kernels, or across arbitrary trained diffusion denoisers.
 - **Unverified / planned architectures**: `WanTransformer3DModel` (`wan_video_dit`) is registered in `specs/registry.json` as `planned_unverified` and raises `NotImplementedError` in `v0.1.0`. It is intentionally excluded from `verified_families`.
-- **Not included in `v0.1.0`**: text encoders (CLIP/T5 — pair with `atlas-transformers`), ControlNet/IP-Adapter/LoRA runtime adapters, 3D video VAEs, and full end-to-end multi-component pipeline wrappers.
+- **Not included in `v0.1.0`**: bundled text encoders (use `atlas-transformers` via `run_multimodal_latent_pipeline`), ControlNet/IP-Adapter/LoRA runtime adapters, and 3D video VAEs.
 - **Zero-pickle policy**: `.bin`, `.pt`, `.pth`, `.ckpt`, and `.pkl` checkpoints are explicitly rejected. Convert legacy weights to `.safetensors` before loading.
 
 ## License

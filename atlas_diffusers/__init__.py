@@ -48,6 +48,10 @@ _LAZY_EXPORTS: dict[str, tuple[str, str]] = {
     "EulerDiscreteScheduler": (".schedulers", "EulerDiscreteScheduler"),
     "DPMSolverMultistepScheduler": (".schedulers", "DPMSolverMultistepScheduler"),
     "FlowMatchEulerDiscreteScheduler": (".schedulers", "FlowMatchEulerDiscreteScheduler"),
+    "PlatonicStepState": (".platonic_scheduler", "PlatonicStepState"),
+    "PlatonicSchedulerConfig": (".platonic_scheduler", "PlatonicSchedulerConfig"),
+    "PlatonicTrajectoryResult": (".platonic_scheduler", "PlatonicTrajectoryResult"),
+    "AtlasPlatonicScheduler": (".platonic_scheduler", "AtlasPlatonicScheduler"),
     # Models
     "ModelOutput": (".models", "ModelOutput"),
     "DiagonalGaussianDistribution": (".models", "DiagonalGaussianDistribution"),
@@ -62,6 +66,10 @@ _LAZY_EXPORTS: dict[str, tuple[str, str]] = {
     "build_vllm_omni_hook": (".bridge", "build_vllm_omni_hook"),
     "build_sglang_diffusion_hook": (".bridge", "build_sglang_diffusion_hook"),
     "build_openai_image_endpoint_adapter": (".bridge", "build_openai_image_endpoint_adapter"),
+    # Zero-HF E2E Multimodal bridge
+    "MultimodalPipelineResult": (".multimodal_bridge", "MultimodalPipelineResult"),
+    "extract_conditioning_tensors": (".multimodal_bridge", "extract_conditioning_tensors"),
+    "run_multimodal_latent_pipeline": (".multimodal_bridge", "run_multimodal_latent_pipeline"),
 }
 
 __all__ = [
