@@ -70,6 +70,12 @@ _LAZY_EXPORTS: dict[str, tuple[str, str]] = {
     "MultimodalPipelineResult": (".multimodal_bridge", "MultimodalPipelineResult"),
     "extract_conditioning_tensors": (".multimodal_bridge", "extract_conditioning_tensors"),
     "run_multimodal_latent_pipeline": (".multimodal_bridge", "run_multimodal_latent_pipeline"),
+    # Fail-closed v1.1 stack-opt, dormant reclaim & JEPA telemetry seam
+    "DormantReclaimReceipt": (".stack_opt", "DormantReclaimReceipt"),
+    "lookup_diffusion_kernel_hint": (".stack_opt", "lookup_diffusion_kernel_hint"),
+    "reclaim_dormant_buffer_pages": (".stack_opt", "reclaim_dormant_buffer_pages"),
+    "probe_dormant_reclaim_bit_exact": (".stack_opt", "probe_dormant_reclaim_bit_exact"),
+    "validate_jepa_prediction_telemetry": (".stack_opt", "validate_jepa_prediction_telemetry"),
 }
 
 __all__ = [
